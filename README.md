@@ -9,7 +9,7 @@ Grow weed outdoors with the RSG FiveM framework (GTA V Enhanced), almost anywher
 5. After about **3 hours**, depending on the soil, harvest 3 to 8 **bags of weed** (the healthier, the more) and 0 to 2 seeds. Sell the bags to street dealers or the weed shop, like those of the drug labs.
 
 Good to know:
-- A plant stands still while its owner is offline (`Config.PauseOffline`). Ripe plants wither after 12 hours of the owner's playing time.
+- Plants also grow while their owner is offline (`Config.GrowOffline`), as long as they have water. They cannot die of thirst or wither meanwhile: a dry plant waits for water, a ripe one for its owner (`Config.DieOffline`). While the owner is online, a ripe plant withers after 12 hours.
 - Everybody who finds a plant can water, harvest or destroy it (`Config.Others`). Hide it well.
 - A harvest can be smelled: 15% chance that officers on duty get an area on their map. They can destroy plants.
 - 10 plants for each character. Police and medics on duty cannot plant, harvest or buy seeds.

@@ -17,7 +17,8 @@
 | Setting | Meaning |
 |---|---|
 | `GrowMinutes` | minutes from seed to harvest on soil of quality 1.0 |
-| `PauseOffline` | plants stand still while their owner is offline |
+| `GrowOffline` | plants also grow while their owner is offline (on). They still use water and stop when dry. `false`: they stand still |
+| `DieOffline` | with `GrowOffline`: dry plants lose health and ripe ones wither while the owner is offline (off) |
 | `StartWater`, `WaterPerHour`, `DryPerHour`, `HealPerHour` | percent of water at the start and used in an hour; health lost when dry and won back when wet |
 | `Rain` | weather types that water plants, and how much a minute |
 | `RipeHours` | how long a ripe plant stays |
@@ -25,6 +26,7 @@
 | `Others`, `BlockedJobs` | what may be done with somebody else's plants; jobs that cannot plant, harvest or buy |
 | `Items`, `Yield`, `FoodBonus`, `Seeds`, `CanUses`, `CanWeight` | items and amounts |
 | `Seconds` | length of each piece of work |
+| `Watering` | animation, swing, can and water while watering |
 | `Soil` | ground materials and their quality. Add one with the number that `/outdoorweed soil` shows |
 | `Looks` | model and depth for each stage of growth |
 | `Seller`, `Police`, `Reputation` | the seller, the chance of a report, points for each harvest |
@@ -70,10 +72,16 @@ Channel `outdoorweed`: `set rsg_webhook_outdoorweed "<url>"`. Events: `plant` (`
 1. The depth of the plants at each stage, and the see-through plant while planting.
 2. Which ground works, and whether the sky check refuses places it should not. `/outdoorweed soil` helps.
 3. Where the seller stands and faces. The place is from the game's scripts, the heading is a guess.
-4. The watering can in the hand, and the animations for planting, watering and harvesting.
+4. The watering can in the hand and where the water comes out (`Config.Watering`), and the animations for planting, watering and harvesting.
 5. Filling the can while standing in shallow water.
 6. The fire when a plant is destroyed, and that other players see it.
 7. Times and amounts, after some real play.
+
+## 1.1.0: growing while offline
+`Config.PauseOffline` is replaced by `Config.GrowOffline` (on by default) and `Config.DieOffline` (off). If you keep your own config, add both lines.
+
+## 1.1.1: watering
+The player now pours: the animation plays on the upper body and starts again when something ends it, the can swings from side to side, and water comes out of it (only on the player's own screen). Settings: `Config.Watering`. If you keep your own config, copy that block into it.
 
 ## Support
 - https://buymeacoffee.com/rexshack

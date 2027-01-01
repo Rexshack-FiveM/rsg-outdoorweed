@@ -1,7 +1,6 @@
 -- Finding a place for a seed, and the work on the plants. The server checks everything again.
 local GARDEN = { dict = 'amb@world_human_gardener_plant@male@base', clip = 'base' }
-local POUR = { dict = 'weapon@w_sp_jerrycan', clip = 'fire', prop = 'prop_wateringcan' }
-local ANIMS = { water = POUR }
+local ANIMS = { water = Config.Watering }
 local BLOCKED = { 21, 22, 23, 24, 25, 30, 31, 37, 44, 73, 140, 141, 142, 257, 263 }
 
 ---------------------------------------------------------------- the ground
@@ -47,32 +46,49 @@ local function bar(share)
     DrawRect(0.42 + 0.08 * share, 0.90, 0.16 * share, 0.008, 45, 212, 191, 255)
 end
 
+-- Water out of the can. Only on this player's screen: rsg-anticheat refuses effects that are sent to others.
+local function pour(prop, w)
+    if not w or not C.load(RequestNamedPtfxAsset, HasNamedPtfxAssetLoaded, 'core') then return end
+    UseParticleFxAsset('core')
+    return StartParticleFxLoopedOnEntity('ent_sht_water', prop, w.at.x, w.at.y, w.at.z, 0.0, 0.0, 0.0, w.scale, false, false, false)
+end
+
 local function animate(kind, d, seconds)
-    local ped, a, prop = PlayerPedId(), ANIMS[kind] or GARDEN, nil
+    local ped, a, prop, water = PlayerPedId(), ANIMS[kind] or GARDEN, nil, nil
     local p = d.id and C.plants[d.id] or d
     SetCurrentPedWeapon(ped, joaat('WEAPON_UNARMED'), true)
     if p.x then
         TaskTurnPedToFaceCoord(ped, p.x, p.y, p.z, 700)
         Wait(700)
     end
-    if C.load(RequestAnimDict, HasAnimDictLoaded, a.dict) then TaskPlayAnim(ped, a.dict, a.clip, 4.0, -4.0, -1, 1, 0.0, false, false, false) end
+    local loaded, flag = C.load(RequestAnimDict, HasAnimDictLoaded, a.dict), a.flag or 1
+    local function play() if loaded then TaskPlayAnim(ped, a.dict, a.clip, 4.0, -4.0, -1, flag, 0.0, false, false, false) end end
+    play()
     local model = a.prop and joaat(a.prop)
     if model and IsModelInCdimage(model) and C.load(RequestModel, HasModelLoaded, model) then
         local at = GetEntityCoords(ped)
         prop = CreateObject(model, at.x, at.y, at.z, true, false, false)
         SetModelAsNoLongerNeeded(model)
-        AttachEntityToEntity(prop, ped, GetPedBoneIndex(ped, 28422), 0.25, 0.0, -0.1, 0.0, -90.0, 0.0, true, true, false, false, 2, true)
+        AttachEntityToEntity(prop, ped, GetPedBoneIndex(ped, 28422), a.pos.x, a.pos.y, a.pos.z, a.rot.x, a.rot.y, a.rot.z, true, true, false, false, 2, true)
     end
+    if prop and prop ~= 0 then water = pour(prop, a.water) end
     local start, from, stopped = GetGameTimer(), GetEntityCoords(ped), false
+    local heading, again = GetEntityHeading(ped), start + 600
     while not stopped and GetGameTimer() - start < seconds * 1000 do
         Wait(0)
         for _, c in ipairs(BLOCKED) do DisableControlAction(0, c, true) end
         BeginTextCommandDisplayHelp('STRING')
         AddTextComponentSubstringPlayerName(L('help_stop'))
         EndTextCommandDisplayHelp(0, false, false, -1)
+        if a.sweep and a.sweep > 0 then SetEntityHeading(ped, heading + math.sin((GetGameTimer() - start) / 400) * a.sweep) end
+        if GetGameTimer() >= again then -- something else ended the animation: start it again
+            again = GetGameTimer() + 600
+            if not IsEntityPlayingAnim(ped, a.dict, a.clip, 3) then play() end
+        end
         bar(math.min(1.0, (GetGameTimer() - start) / (seconds * 1000)))
         stopped = IsEntityDead(ped) or IsPedRagdoll(ped) or IsDisabledControlJustPressed(0, 73) or #(GetEntityCoords(ped) - from) > 1.5 or (d.id and not C.plants[d.id])
     end
+    if water then StopParticleFxLooped(water, false) end
     if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
     if not IsEntityDead(ped) then StopAnimTask(ped, a.dict, a.clip, 2.0) end
     RemoveAnimDict(a.dict)

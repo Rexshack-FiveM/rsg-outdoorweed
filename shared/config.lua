@@ -4,7 +4,8 @@ Config.UseTarget = true      -- rsg-target on the plants and the seller; without
 
 -- Growing. All times are real time while the server runs; nothing changes while it is off.
 Config.GrowMinutes = 180     -- from seed to harvest on soil of quality 1.0, when the plant never runs dry
-Config.PauseOffline = true   -- a plant stands still while its owner is not on the server (others can still find it). false: it goes on
+Config.GrowOffline = true    -- plants also grow while their owner is not on the server (others can still find them). false: they stand still
+Config.DieOffline = false    -- with GrowOffline: a dry plant also loses health and a ripe one withers meanwhile. false: a dry plant waits for water, a ripe one for its owner
 Config.StartWater = 50       -- percent of water in a new plant
 Config.WaterPerHour = 60     -- percent of water a plant uses in an hour
 Config.DryPerHour = 50       -- percent of health a dry plant loses in an hour. It does not grow meanwhile, and dies at 0
@@ -32,6 +33,15 @@ Config.CanWeight = { empty = 600, full = 5600 } -- grams
 
 -- Seconds of work
 Config.Seconds = { plant = 6, water = 4, feed = 4, harvest = 8, destroy = 6, refill = 6 }
+
+-- How watering looks. flag 49: loops on the upper body. sweep: degrees the player swings the can from side to side (0: not).
+-- pos and rot: how the can sits in the hand. water: where the water comes out of the can, and how big it is.
+-- Another animation to try: dict = 'timetable@gardener@filling_can', clip = 'gar_ig_5_filling_can'
+Config.Watering = {
+    dict = 'weapon@w_sp_jerrycan', clip = 'fire', flag = 49, sweep = 8.0, prop = 'prop_wateringcan',
+    pos = vector3(0.4, 0.1, 0.0), rot = vector3(90.0, 180.0, 0.0),
+    water = { at = vector3(0.35, 0.0, 0.25), scale = 2.0 },
+}
 
 -- What can be grown on, and how good it is: 1.1 grows 10 percent faster, 0.8 slower. The numbers are the game's ground materials.
 -- /outdoorweed soil shows the number of the ground you stand on.

@@ -121,15 +121,16 @@ local function raining()
     return ok and Config.Rain.Types[now] == true
 end
 
--- One plant, some minutes later. Returns false when it died.
-function W.grow(p, minutes, rain)
+-- One plant, some minutes later. safe: it cannot die now. Returns false when it died.
+function W.grow(p, minutes, rain, safe)
     if p.growth >= 100 then
+        if safe then return true end
         p.ripe = p.ripe + minutes
         return p.ripe < Config.RipeHours * 60
     end
     if rain then p.water = math.min(100, p.water + Config.Rain.PerMinute * minutes) end
     local wet = math.min(minutes, p.water / Config.WaterPerHour * 60) -- minutes until it is dry
-    local dry = minutes - wet
+    local dry = safe and 0 or minutes - wet
     p.water = math.max(0, p.water - Config.WaterPerHour / 60 * minutes)
     p.growth = math.min(100, p.growth + 100 * wet * W.quality(p) / Config.GrowMinutes)
     p.health = math.min(100, p.health + Config.HealPerHour / 60 * wet) - Config.DryPerHour / 60 * dry
@@ -139,12 +140,12 @@ end
 local function tick(minutes)
     local rain, changed = raining(), {}
     for _, p in pairs(W.plants) do
-        if not Config.PauseOffline or online[p.citizenid] then changed[#changed + 1] = p end
+        if Config.GrowOffline or online[p.citizenid] then changed[#changed + 1] = p end
     end
     for i = #changed, 1, -1 do
         local p = changed[i]
         p.dirty = true
-        if not W.grow(p, minutes, rain) then
+        if not W.grow(p, minutes, rain, not online[p.citizenid] and not Config.DieOffline) then
             W.remove(p)
             table.remove(changed, i)
         end
