@@ -67,7 +67,7 @@ Config.Looks = {
 -- Who sells seeds, the watering can and plant food. Goods and prices: shop "weedseeds" in rsg-inventory/shared/config.lua.
 -- The place is the old weed farm below Mount Gordo. The height is corrected to the ground.
 Config.Seller = {
-    enabled = true, shop = 'weedseeds', model = 'a_m_y_hippy_01', at = vector4(2221.86, 5612.79, 54.06, 190.0), scenario = 'WORLD_HUMAN_SMOKING_POT',
+    enabled = true, shop = 'weedseeds', model = 'a_m_y_hippy_01', at = vector4(2221.72, 5614.65, 54.90, 108.11), scenario = 'WORLD_HUMAN_SMOKING_POT',
     blip = false, -- players have to find the seller. To show it: { sprite = 140, colour = 25, scale = 0.8 }
 }
 
