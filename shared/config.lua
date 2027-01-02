@@ -35,12 +35,13 @@ Config.CanWeight = { empty = 600, full = 5600 } -- grams
 Config.Seconds = { plant = 6, water = 4, feed = 4, harvest = 8, destroy = 6, refill = 6 }
 
 -- How watering looks. flag 49: loops on the upper body. sweep: degrees the player swings the can from side to side (0: not).
--- pos and rot: how the can sits in the hand. water: where the water comes out of the can, and how big it is.
+-- The can is kept upright below the hand, with the spout ahead and tilted down by tilt degrees.
+-- spout: the side of the model with the spout: 'x', '-x', 'y', '-y', or false to find it from the shape of the model.
+-- grip: metres the can is moved in the hand: x ahead, y up. water: scale of the water.
 -- Another animation to try: dict = 'timetable@gardener@filling_can', clip = 'gar_ig_5_filling_can'
 Config.Watering = {
     dict = 'weapon@w_sp_jerrycan', clip = 'fire', flag = 49, sweep = 8.0, prop = 'prop_wateringcan',
-    pos = vector3(0.4, 0.1, 0.0), rot = vector3(90.0, 180.0, 0.0),
-    water = { at = vector3(0.35, 0.0, 0.25), scale = 2.0 },
+    tilt = 35.0, spout = false, grip = vector2(0.0, 0.0), water = 2.0,
 }
 
 -- What can be grown on, and how good it is: 1.1 grows 10 percent faster, 0.8 slower. The numbers are the game's ground materials.

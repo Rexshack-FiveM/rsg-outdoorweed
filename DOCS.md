@@ -83,6 +83,9 @@ Channel `outdoorweed`: `set rsg_webhook_outdoorweed "<url>"`. Events: `plant` (`
 ## 1.1.1: watering
 The player now pours: the animation plays on the upper body and starts again when something ends it, the can swings from side to side, and water comes out of it (only on the player's own screen). Settings: `Config.Watering`. If you keep your own config, copy that block into it.
 
+## 1.1.2: the can is upright
+The watering can was upside down. It no longer follows the wrist: the script keeps it upright below the hand, with the spout ahead and tilted down. `Config.Watering` changed: `tilt`, `spout`, `grip` and `water` replace `pos`, `rot` and the old `water`. If you keep your own config, copy that block into it.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

@@ -46,15 +46,43 @@ local function bar(share)
     DrawRect(0.42 + 0.08 * share, 0.90, 0.16 * share, 0.008, 45, 212, 191, 255)
 end
 
+-- The shape of the can: which side the spout is on, how far it reaches and where the handle is.
+local function shapeOf(model, a)
+    local low, high = GetModelDimensions(model)
+    local size = high - low
+    if math.max(size.x, size.y, size.z) > 1.2 or math.min(size.x, size.y, size.z) < 0.05 then -- the game does not know the size
+        low, high = vector3(-0.2, -0.1, 0.0), vector3(0.35, 0.1, 0.3)
+    end
+    local reach = { x = high.x, ['-x'] = -low.x, y = high.y, ['-y'] = -low.y }
+    local side = reach[a.spout] and a.spout
+    if not side then -- the long way of the model, and there the end farther from its middle point
+        local axis = high.x - low.x >= high.y - low.y and 'x' or 'y'
+        side = reach[axis] >= reach['-' .. axis] and axis or '-' .. axis
+    end
+    return { side = side, reach = reach[side], top = high.z - 0.03, spoutZ = low.z + (high.z - low.z) * 0.8 }
+end
+
+-- Keeps the can upright in the hand, whatever the animation does with the wrist.
+local function hold(ped, prop, a, s)
+    local hand, heading, tilt = GetPedBoneCoords(ped, 28422, 0.0, 0.0, 0.0), GetEntityHeading(ped), math.rad(a.tilt)
+    local turn = ({ x = { 0.0, a.tilt, 90.0 }, ['-x'] = { 0.0, -a.tilt, -90.0 }, y = { -a.tilt, 0.0, 0.0 }, ['-y'] = { a.tilt, 0.0, 180.0 } })[s.side]
+    -- From the middle point of the model to its handle, after tilting: ahead and up.
+    local ahead, up = s.top * math.sin(tilt) - a.grip.x, s.top * math.cos(tilt) - a.grip.y
+    local h = math.rad(heading)
+    SetEntityCoordsNoOffset(prop, hand.x + math.sin(h) * ahead, hand.y - math.cos(h) * ahead, hand.z - up, false, false, false)
+    SetEntityRotation(prop, turn[1], turn[2], heading + turn[3], 2, true)
+end
+
 -- Water out of the can. Only on this player's screen: rsg-anticheat refuses effects that are sent to others.
-local function pour(prop, w)
-    if not w or not C.load(RequestNamedPtfxAsset, HasNamedPtfxAssetLoaded, 'core') then return end
+local function pour(prop, scale, s)
+    if not scale or scale <= 0 or not C.load(RequestNamedPtfxAsset, HasNamedPtfxAssetLoaded, 'core') then return end
     UseParticleFxAsset('core')
-    return StartParticleFxLoopedOnEntity('ent_sht_water', prop, w.at.x, w.at.y, w.at.z, 0.0, 0.0, 0.0, w.scale, false, false, false)
+    return StartParticleFxLoopedOnEntity('ent_sht_water', prop, s.side == 'x' and s.reach or s.side == '-x' and -s.reach or 0.0, s.side == 'y' and s.reach or s.side == '-y' and -s.reach or 0.0, s.spoutZ,
+        0.0, 0.0, 0.0, scale + 0.0, false, false, false)
 end
 
 local function animate(kind, d, seconds)
-    local ped, a, prop, water = PlayerPedId(), ANIMS[kind] or GARDEN, nil, nil
+    local ped, a, prop, water, shape = PlayerPedId(), ANIMS[kind] or GARDEN, nil, nil, nil
     local p = d.id and C.plants[d.id] or d
     SetCurrentPedWeapon(ped, joaat('WEAPON_UNARMED'), true)
     if p.x then
@@ -69,9 +97,15 @@ local function animate(kind, d, seconds)
         local at = GetEntityCoords(ped)
         prop = CreateObject(model, at.x, at.y, at.z, true, false, false)
         SetModelAsNoLongerNeeded(model)
-        AttachEntityToEntity(prop, ped, GetPedBoneIndex(ped, 28422), a.pos.x, a.pos.y, a.pos.z, a.rot.x, a.rot.y, a.rot.z, true, true, false, false, 2, true)
+        if prop == 0 then prop = nil end
+        if prop then
+            shape = shapeOf(model, a)
+            SetEntityCollision(prop, false, false)
+            FreezeEntityPosition(prop, true)
+            hold(ped, prop, a, shape)
+        end
     end
-    if prop and prop ~= 0 then water = pour(prop, a.water) end
+    if prop then water = pour(prop, a.water, shape) end
     local start, from, stopped = GetGameTimer(), GetEntityCoords(ped), false
     local heading, again = GetEntityHeading(ped), start + 600
     while not stopped and GetGameTimer() - start < seconds * 1000 do
@@ -81,6 +115,7 @@ local function animate(kind, d, seconds)
         AddTextComponentSubstringPlayerName(L('help_stop'))
         EndTextCommandDisplayHelp(0, false, false, -1)
         if a.sweep and a.sweep > 0 then SetEntityHeading(ped, heading + math.sin((GetGameTimer() - start) / 400) * a.sweep) end
+        if prop then hold(ped, prop, a, shape) end
         if GetGameTimer() >= again then -- something else ended the animation: start it again
             again = GetGameTimer() + 600
             if not IsEntityPlayingAnim(ped, a.dict, a.clip, 3) then play() end

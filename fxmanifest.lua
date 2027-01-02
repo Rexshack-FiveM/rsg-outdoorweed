@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-outdoorweed'
 author 'RexShack'
-version '1.1.1'
+version '1.1.2'
 repository 'https://github.com/Rexshack-FiveM/rsg-outdoorweed'
 description 'RSG outdoor weed for FiveM for GTA V Enhanced: players buy weed seeds, plant them almost anywhere on grass or earth, look after the plants and harvest them'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua' }
